@@ -1,0 +1,384 @@
+@baseUrl = http://localhost:5019
+
+### ==========================================
+### 1. PRODUCTS API (/api/products)
+### ==========================================
+
+### 1.1 Получить список товаров (GET)
+GET {{baseUrl}}/api/products?page=1&pageSize=10
+Accept: application/json
+
+### 1.2 Получить товар по ID (GET)
+GET {{baseUrl}}/api/products/1
+Accept: application/json
+
+### 1.3 Создать товар (POST)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Тестовая игровая мышь RGB",
+  "productDescription": "Высокоточная мышь с подсветкой и сенсором нового поколения",
+  "productPrice": 2499.50,
+  "productStockQuantity": 25,
+  "categoryId": 1
+}
+
+### 1.4 Ошибка валидации создания товара (POST - некорректная цена)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "",
+  "productPrice": -50.00
+}
+
+### 1.5 Полное обновление товара (PUT)
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+  "productName": "Обновленный товар Pro Max",
+  "productDescription": "Полностью обновленное подробное описание товара",
+  "productPrice": 2999.00,
+  "productStockQuantity": 40,
+  "categoryId": 1
+}
+
+### 1.6 Частичное обновление товара (PATCH)
+PATCH {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+  "productPrice": 2750.00,
+  "productStockQuantity": 35
+}
+
+### 1.7 Удаление товара (DELETE)
+DELETE {{baseUrl}}/api/products/1
+
+
+### ==========================================
+### 2. CATEGORIES API (/api/categories)
+### ==========================================
+
+### 2.1 Получить список категорий (GET)
+GET {{baseUrl}}/api/categories?page=1&pageSize=10
+Accept: application/json
+
+### 2.2 Получить категорию по ID (GET)
+GET {{baseUrl}}/api/categories/1
+Accept: application/json
+
+### 2.3 Создать категорию (POST)
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "categoryName": "Аудиотехника и наушники",
+  "categoryDescription": "Беспроводные и проводные наушники, гарнитуры и колонки"
+}
+
+### 2.4 Ошибка валидации категории (POST - пустое имя)
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "categoryName": ""
+}
+
+### 2.5 Полное обновление категории (PUT)
+PUT {{baseUrl}}/api/categories/1
+Content-Type: application/json
+
+{
+  "categoryName": "Электроника и гаджеты Обновленная",
+  "categoryDescription": "Широкий выбор потребительской электроники"
+}
+
+### 2.6 Частичное обновление категории (PATCH)
+PATCH {{baseUrl}}/api/categories/1
+Content-Type: application/json
+
+{
+  "categoryDescription": "Обновленное краткое описание категории"
+}
+
+### 2.7 Удалить категорию (DELETE)
+DELETE {{baseUrl}}/api/categories/999
+
+
+### ==========================================
+### 3. ROLES API (/api/roles)
+### ==========================================
+
+### 3.1 Получить список ролей (GET)
+GET {{baseUrl}}/api/roles?page=1&pageSize=10
+Accept: application/json
+
+### 3.2 Получить роль по ID (GET)
+GET {{baseUrl}}/api/roles/1
+Accept: application/json
+
+### 3.3 Создать роль (POST)
+POST {{baseUrl}}/api/roles
+Content-Type: application/json
+
+{
+  "roleName": "Manager"
+}
+
+### 3.4 Ошибка валидации роли (POST - пустое имя)
+POST {{baseUrl}}/api/roles
+Content-Type: application/json
+
+{
+  "roleName": ""
+}
+
+### 3.5 Полное обновление роли (PUT)
+PUT {{baseUrl}}/api/roles/3
+Content-Type: application/json
+
+{
+  "roleName": "SeniorManager"
+}
+
+### 3.6 Частичное обновление роли (PATCH)
+PATCH {{baseUrl}}/api/roles/3
+Content-Type: application/json
+
+{
+  "roleName": "LeadManager"
+}
+
+### 3.7 Удалить роль (DELETE)
+DELETE {{baseUrl}}/api/roles/3
+
+
+### ==========================================
+### 4. USERS API (/api/users)
+### ==========================================
+
+### 4.1 Получить список пользователей (GET)
+GET {{baseUrl}}/api/users?page=1&pageSize=10
+Accept: application/json
+
+### 4.2 Получить пользователя по ID (GET)
+GET {{baseUrl}}/api/users/1
+Accept: application/json
+
+### 4.3 Создать пользователя (POST)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "userLogin": "ivan_ivanov",
+  "password": "SecretPassword123",
+  "roleId": 1
+}
+
+### 4.4 Ошибка валидации пользователя (POST - короткий пароль)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "userLogin": "iv",
+  "password": "1",
+  "roleId": 1
+}
+
+### 4.5 Полное обновление пользователя (PUT)
+PUT {{baseUrl}}/api/users/1
+Content-Type: application/json
+
+{
+  "userLogin": "admin_updated",
+  "password": "NewAdminPassword123",
+  "roleId": 2
+}
+
+### 4.6 Частичное обновление пользователя (PATCH)
+PATCH {{baseUrl}}/api/users/1
+Content-Type: application/json
+
+{
+  "userLogin": "admin"
+}
+
+### 4.7 Удалить пользователя (DELETE)
+DELETE {{baseUrl}}/api/users/999
+
+
+### ==========================================
+### 5. CARTS API (/api/carts)
+### ==========================================
+
+### 5.1 Получить список корзин (GET)
+GET {{baseUrl}}/api/carts?page=1&pageSize=10
+Accept: application/json
+
+### 5.2 Получить корзину по ID (GET)
+GET {{baseUrl}}/api/carts/1
+Accept: application/json
+
+### 5.3 Создать корзину для пользователя (POST)
+POST {{baseUrl}}/api/carts
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### 5.4 Полное обновление корзины (PUT)
+PUT {{baseUrl}}/api/carts/1
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### 5.5 Частичное обновление корзины (PATCH)
+PATCH {{baseUrl}}/api/carts/1
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### 5.6 Удалить корзину (DELETE)
+DELETE {{baseUrl}}/api/carts/999
+
+
+### ==========================================
+### 6. CART ITEMS API (/api/cart-items)
+### ==========================================
+
+### 6.1 Получить список элементов корзины (GET)
+GET {{baseUrl}}/api/cart-items?page=1&pageSize=10
+Accept: application/json
+
+### 6.2 Получить элемент корзины по ID (GET)
+GET {{baseUrl}}/api/cart-items/1
+Accept: application/json
+
+### 6.3 Добавить товар в корзину (POST)
+POST {{baseUrl}}/api/cart-items
+Content-Type: application/json
+
+{
+  "userId": "1",
+  "productId": 1,
+  "cartItemQuantity": 2
+}
+
+### 6.4 Полное обновление элемента корзины (PUT)
+PUT {{baseUrl}}/api/cart-items/1
+Content-Type: application/json
+
+{
+  "userId": "1",
+  "productId": 1,
+  "cartItemQuantity": 5
+}
+
+### 6.5 Частичное обновление элемента корзины (PATCH)
+PATCH {{baseUrl}}/api/cart-items/1
+Content-Type: application/json
+
+{
+  "cartItemQuantity": 3
+}
+
+### 6.6 Удалить элемент из корзины (DELETE)
+DELETE {{baseUrl}}/api/cart-items/1
+
+
+### ==========================================
+### 7. ORDERS API (/api/orders)
+### ==========================================
+
+### 7.1 Получить список заказов (GET)
+GET {{baseUrl}}/api/orders?page=1&pageSize=10
+Accept: application/json
+
+### 7.2 Получить заказ по ID (GET)
+GET {{baseUrl}}/api/orders/1
+Accept: application/json
+
+### 7.3 Создать заказ (POST)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "orderTotalAmount": 5500.00,
+  "orderStatus": "Pending"
+}
+
+### 7.4 Полное обновление заказа (PUT)
+PUT {{baseUrl}}/api/orders/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "orderTotalAmount": 6000.00,
+  "orderStatus": "Processing"
+}
+
+### 7.5 Частичное обновление заказа (PATCH)
+PATCH {{baseUrl}}/api/orders/1
+Content-Type: application/json
+
+{
+  "orderStatus": "Completed"
+}
+
+### 7.6 Удалить заказ (DELETE)
+DELETE {{baseUrl}}/api/orders/999
+
+
+### ==========================================
+### 8. ORDER ITEMS API (/api/order-items)
+### ==========================================
+
+### 8.1 Получить список позиций заказов (GET)
+GET {{baseUrl}}/api/order-items?page=1&pageSize=10
+Accept: application/json
+
+### 8.2 Получить позицию заказа по ID (GET)
+GET {{baseUrl}}/api/order-items/1
+Accept: application/json
+
+### 8.3 Создать позицию заказа (POST)
+POST {{baseUrl}}/api/order-items
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "productId": 1,
+  "orderItemQuantity": 2,
+  "orderItemPriceAtPurchase": 2750.00
+}
+
+### 8.4 Полное обновление позиции заказа (PUT)
+PUT {{baseUrl}}/api/order-items/1
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "productId": 1,
+  "orderItemQuantity": 3,
+  "orderItemPriceAtPurchase": 2500.00
+}
+
+### 8.5 Частичное обновление позиции заказа (PATCH)
+PATCH {{baseUrl}}/api/order-items/1
+Content-Type: application/json
+
+{
+  "orderItemQuantity": 4
+}
+
+### 8.6 Удалить позицию заказа (DELETE)
+DELETE {{baseUrl}}/api/order-items/999

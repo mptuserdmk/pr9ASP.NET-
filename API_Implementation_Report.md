@@ -1,119 +1,69 @@
-# Отчет о реализации RESTful Web API с DTO и полным CRUD
+# Отчет о реализации архитектуры DTO и RESTful Web API для всех моделей
 
 ## 1. Описание выполненных шагов
 
-В рамках задачи в проекте ASP.NET Core 8.0 MVC было разработано полноценное RESTful Web API для сущности **Product** с соблюдением строгих ограничений архитектуры:
-- **Изоляция Entity-слоя**: Сущности Entity Framework Core (`Product`) полностью скрыты от внешнего потребителя. Взаимодействие происходит исключительно через типизированные DTO.
-- **Поддержка HTTP-кодов**: Реализованы стандартные статус-коды REST:
-  - `200 OK` — для успешного получения списка и единичной записи;
-  - `201 Created` — для успешного создания нового ресурса с заголовком `Location`;
-  - `204 NoContent` — для успешного обновления (`PUT`, `PATCH`) и удаления (`DELETE`);
-  - `400 BadRequest` — при непройденной валидации модели;
-  - `404 NotFound` — при отсутствии запрашиваемого ресурса в базе данных.
-- **Маппинг**: Создан статический маппер `ProductMapper`, выполняющий трансформацию между DTO и сущностями БД.
-- **Swagger / OpenAPI**: Подключена и сконфигурирована спецификация Swagger UI для удобного интерактивного тестирования всех эндпоинтов API.
+В рамках практической работы проект ASP.NET Core 8.0 был полностью переведён на архитектуру **DTO (Data Transfer Object)** для всех доменных моделей:
+- **Изоляция Entity-слоя**: Доменные сущности Entity Framework Core (`Product`, `Category`, `Role`, `User`, `Cart`, `CartItem`, `Order`, `OrderItem`) полностью скрыты от внешнего API. Любое взаимодействие с клиентом происходит исключительно через строго типизированные DTO.
+- **Поддержка стандартных HTTP-кодов REST**:
+  - `200 OK` — успешное получение списка или единичной записи;
+  - `201 Created` — успешное создание ресурса с заголовком `Location`;
+  - `204 NoContent` — успешное полное/частичное обновление (`PUT`, `PATCH`) и удаление (`DELETE`);
+  - `400 BadRequest` — непройденная валидация модели (`ModelState.IsValid`), нарушение ограничений или некорректный статус;
+  - `404 NotFound` — запрашиваемый ресурс с указанным идентификатором не найден.
+- **Статические мапперы**: Реализованы классы-мапперы со строгими методами преобразования: `ToDto`, `ToEntity`, `ApplyUpdate`, `ApplyPatch`.
+- **Безопасность учетных записей**: В `UserDTO` поле хэша пароля исключено из публичного контракта. При создании и обновлении пользователя открытый пароль безопасно хэшируется через библиотеку BCrypt.
+- **Пагинация и производительность**: Все методы `GetAll` поддерживают пагинацию (`page`, `pageSize`), ограничение максимального размера страницы (`pageSize <= 100`) и выполняются в режиме `AsNoTracking()` для оптимизации работы с памятью.
+- **Интерактивная документация Swagger UI**: Все 8 контроллеров и связанные DTO автоматически регистрируются в OpenAPI спецификации.
 
 ---
 
-## 2. Список созданных и модифицированных файлов
+## 2. Список реализованных DTO, Мапперов и Контроллеров
 
-1. [`pr3withDB/DTOs/ProductDTOs.cs`](file:///c:/Users/User/source/repos/pr3withDB/pr3withDB/DTOs/ProductDTOs.cs):
-   - `ProductDTO` — модель для чтения данных (все поля, включая ID);
-   - `CreateProductDTO` — модель для создания товара (без ID);
-   - `UpdateProductDTO` — модель для полного обновления (PUT, все поля обязательны);
-   - `PatchProductDTO` — модель для частичного обновления (PATCH, все поля nullable).
-2. [`pr3withDB/DTOs/ProductMapper.cs`](file:///c:/Users/User/source/repos/pr3withDB/pr3withDB/DTOs/ProductMapper.cs):
-   - Статические методы: `ToDto`, `ToEntity`, `ApplyUpdate`, `ApplyPatch`.
-3. [`pr3withDB/Controllers/Api/ProductsApiController.cs`](file:///c:/Users/User/source/repos/pr3withDB/pr3withDB/Controllers/Api/ProductsApiController.cs):
-   - Контроллер `ProductsApiController` с маршрутом `api/products` и 6 CRUD-эндпоинтами.
-4. [`pr3withDB/Program.cs`](file:///c:/Users/User/source/repos/pr3withDB/pr3withDB/Program.cs):
-   - Подключение Swagger (`AddEndpointsApiExplorer`, `AddSwaggerGen`, `UseSwagger`, `UseSwaggerUI`) и маппинг контроллеров (`MapControllers`).
-5. [`pr3withDB/pr3withDB.csproj`](file:///c:/Users/User/source/repos/pr3withDB/pr3withDB/pr3withDB.csproj):
-   - Добавлен пакет `Swashbuckle.AspNetCore`.
+| Сущность | Файл DTO | Файл Маппера | API Контроллер | Базовый маршрут |
+| :--- | :--- | :--- | :--- | :--- |
+| **Product** | [`pr3withDB/DTOs/ProductDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/ProductDTOs.cs) | [`pr3withDB/DTOs/ProductMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/ProductMapper.cs) | [`ProductsApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/ProductsApiController.cs) | `/api/products` |
+| **Category** | [`pr3withDB/DTOs/CategoryDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CategoryDTOs.cs) | [`pr3withDB/DTOs/CategoryMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CategoryMapper.cs) | [`CategoriesApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/CategoriesApiController.cs) | `/api/categories` |
+| **Role** | [`pr3withDB/DTOs/RoleDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/RoleDTOs.cs) | [`pr3withDB/DTOs/RoleMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/RoleMapper.cs) | [`RolesApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/RolesApiController.cs) | `/api/roles` |
+| **User** | [`pr3withDB/DTOs/UserDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/UserDTOs.cs) | [`pr3withDB/DTOs/UserMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/UserMapper.cs) | [`UsersApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/UsersApiController.cs) | `/api/users` |
+| **Cart** | [`pr3withDB/DTOs/CartDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CartDTOs.cs) | [`pr3withDB/DTOs/CartMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CartMapper.cs) | [`CartsApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/CartsApiController.cs) | `/api/carts` |
+| **CartItem** | [`pr3withDB/DTOs/CartItemDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CartItemDTOs.cs) | [`pr3withDB/DTOs/CartItemMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/CartItemMapper.cs) | [`CartItemsApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/CartItemsApiController.cs) | `/api/cart-items` |
+| **Order** | [`pr3withDB/DTOs/OrderDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/OrderDTOs.cs) | [`pr3withDB/DTOs/OrderMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/OrderMapper.cs) | [`OrdersApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/OrdersApiController.cs) | `/api/orders` |
+| **OrderItem** | [`pr3withDB/DTOs/OrderItemDTOs.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/OrderItemDTOs.cs) | [`pr3withDB/DTOs/OrderItemMapper.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/DTOs/OrderItemMapper.cs) | [`OrderItemsApiController.cs`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/Controllers/Api/OrderItemsApiController.cs) | `/api/order-items` |
 
 ---
 
-## 3. Описание реализованных эндпоинтов
+## 3. Инструменты тестирования и валидации
 
-| HTTP Метод | Маршрут | Описание | Ожидаемый статус-код |
-| :--- | :--- | :--- | :--- |
-| **GET** | `/api/products?page=1&pageSize=10` | Получение списка товаров с пагинацией и сортировкой | `200 OK` |
-| **GET** | `/api/products/{id}` | Получение товара по ID | `200 OK` / `404 NotFound` |
-| **POST** | `/api/products` | Создание нового товара | `201 Created` / `400 BadRequest` |
-| **PUT** | `/api/products/{id}` | Полная замена данных товара | `204 NoContent` / `404 NotFound` |
-| **PATCH** | `/api/products/{id}` | Частичное обновление полей товара | `204 NoContent` / `404 NotFound` |
-| **DELETE** | `/api/products/{id}` | Удаление товара по ID | `204 NoContent` / `404 NotFound` |
-
----
-
-## 4. Шаблоны для скриншотов из Swagger UI
-
-> Запустите проект командой `dotnet run` (или нажмите F5 в Visual Studio), перейдите по адресу `https://localhost:<порт>/swagger` и протестируйте методы, вставив соответствующие скриншоты ниже.
-
-### 4.1. GET /api/products — Получение списка (200 OK)
-> *Выполните запрос с параметрами `page=1` и `pageSize=10`.*
-
-```
-[ВСТАВИТЬ СКРИНШОТ: GET /api/products -> 200 OK]
-```
+1. **Файл HTTP-запросов**: [`pr3withDB/ShopApiTests.http`](file:///c:/Users/User/Desktop/pr9ASP.NET/pr3withDB/ShopApiTests.http)
+   - Содержит готовые интерактивные сценарии запросов для каждого контроллера, включая проверку позитивных кейсов и валидационных ошибок.
+2. **Автоматический тестовый скрипт**: [`test_api.ps1`](file:///c:/Users/User/Desktop/pr9ASP.NET/test_api.ps1)
+   - Выполняет комплексное сквозное тестирование всех 8 контроллеров по всем методам REST (GET, POST, PUT, PATCH, DELETE).
+   - Результат прогона:
+     ```
+     ====================================================
+                       TEST SUMMARY                      
+     Total Tests:   72
+     Passed Tests:  72
+     Failed Tests:  0
+     ====================================================
+     ALL API TESTS PASSED SUCCESSFULLY!
+     ```
 
 ---
 
-### 4.2. GET /api/products/{id} — Получение по ID (200 OK и 404 NotFound)
-> *Выполните запрос с существующим ID, затем с несуществующим ID (например, 99999).*
+## 4. Инструкция по запуску
 
-```
-[ВСТАВИТЬ СКРИНШОТ: GET /api/products/{id} -> 200 OK]
-```
-
-```
-[ВСТАВИТЬ СКРИНШОТ: GET /api/products/99999 -> 404 Not Found]
-```
-
----
-
-### 4.3. POST /api/products — Создание товара (201 Created)
-> *Передайте JSON нового товара без Id. Проверьте статус 201 и заголовок Location в ответе.*
-
-```
-[ВСТАВИТЬ СКРИНШОТ: POST /api/products -> 201 Created]
-```
-
----
-
-### 4.4. PUT /api/products/{id} — Полное обновление (204 No Content)
-> *Передайте все поля товара с обновленными данными для существующего ID.*
-
-```
-[ВСТАВИТЬ СКРИНШОТ: PUT /api/products/{id} -> 204 No Content]
-```
-
----
-
-### 4.5. PATCH /api/products/{id} — Частичное обновление (204 No Content)
-> *Передайте только изменяемое поле (например, только `productPrice` или `productStockQuantity`).*
-
-```
-[ВСТАВИТЬ СКРИНШОТ: PATCH /api/products/{id} -> 204 No Content]
-```
-
----
-
-### 4.6. DELETE /api/products/{id} — Удаление товара (204 No Content)
-> *Выполните удаление созданного ранее тестового товара.*
-
-```
-[ВСТАВИТЬ СКРИНШОТ: DELETE /api/products/{id} -> 204 No Content]
-```
-
----
-
-## 5. Инструкция по запуску
-
-1. Запустите проект в терминале:
-   ```bash
-   dotnet run --project pr3withDB/pr3withDB.csproj
+1. Сборка решения:
+   ```powershell
+   dotnet build pr9ASP.NET.sln
    ```
-2. Откройте Swagger UI в браузере:
-   `https://localhost:<порт>/swagger`
-3. Выполните запросы и прикрепите скриншоты ответов в разделы выше.
+2. Запуск приложения:
+   ```powershell
+   dotnet run --project pr3withDB\pr3withDB.csproj --urls "http://localhost:5019"
+   ```
+3. Интерактивная документация Swagger UI:
+   `http://localhost:5019/swagger`
+4. Запуск автоматических тестов:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\test_api.ps1
+   ```
